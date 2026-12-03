@@ -1,0 +1,8 @@
+{
+  "name": "Oakridge Attendance",
+  "description": "Role-based Student Attendance and Monitoring System for school administrators, teachers, and parents.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

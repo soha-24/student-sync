@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Oakridge Attendance</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="6259932b4998cbd4===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'present': '#156E46',
+        'on-present': '#FFFFFF',
+        'present-container': '#E3F5EC',
+        'on-present-container': '#0E4B2F',
+        'late': '#A15C07',
+        'on-late': '#FFFFFF',
+        'late-container': '#FEF3DC',
+        'on-late-container': '#6E3D00',
+        'absent': '#BA1A1A',
+        'on-absent': '#FFFFFF',
+        'absent-container': '#FFDAD6',
+        'on-absent-container': '#7A0909',
+        'light-primary': '#972B19',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B8432E',
+        'light-on-primary-container': '#FFE6E1',
+        'light-secondary': '#176967',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#A6F0EC',
+        'light-on-secondary-container': '#206F6D',
+        'light-tertiary': '#005B6B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#007589',
+        'light-on-tertiary-container': '#CAF3FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F6',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FBF9F6',
+        'light-surface-dim': '#DBDAD7',
+        'light-surface-bright': '#FBF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F0',
+        'light-surface-container': '#EFEEEB',
+        'light-surface-container-high': '#EAE8E5',
+        'light-surface-container-highest': '#E4E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FCDBD5',
+        'light-on-surface-variant': '#58413D',
+        'light-outline': '#8B716C',
+        'light-outline-variant': '#DFBFB9',
+        'light-inverse-surface': '#30312F',
+        'light-inverse-on-surface': '#F2F0ED',
+        'light-inverse-primary': '#FFB4A5',
+        'dark-primary': '#FFB4A5',
+        'dark-on-primary': '#650900',
+        'dark-primary-container': '#B8432E',
+        'dark-on-primary-container': '#FFE6E1',
+        'dark-secondary': '#8BD3D0',
+        'dark-on-secondary': '#003736',
+        'dark-secondary-container': '#005D5B',
+        'dark-on-secondary-container': '#8AD3D0',
+        'dark-tertiary': '#7ED3E9',
+        'dark-on-tertiary': '#003640',
+        'dark-tertiary-container': '#007589',
+        'dark-on-tertiary-container': '#CAF3FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131412',
+        'dark-on-background': '#E4E2DF',
+        'dark-surface': '#131412',
+        'dark-surface-dim': '#131412',
+        'dark-surface-bright': '#393938',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E4E2DF',
+        'dark-surface-variant': '#58413D',
+        'dark-on-surface-variant': '#DFBFB9',
+        'dark-outline': '#A68A85',
+        'dark-outline-variant': '#58413D',
+        'dark-inverse-surface': '#E4E2DF',
+        'dark-inverse-on-surface': '#30312F',
+        'dark-inverse-primary': '#A83824',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col justify-between px-gutter-lg py-gutter-xl sm:px-gutter-xl">
+    <header class="max-w-5xl w-full mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+        </div>
+        <div>
+          <p class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Oakridge Academy</p>
+          <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Student Attendance &amp; Monitoring</p>
+        </div>
+      </div>
+      <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+        <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">verified_user</span>
+        <span>School Portal</span>
+      </span>
+    </header>
+
+    <main class="w-full max-w-md mx-auto my-section">
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-xl">
+        <header class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Sign in to your account</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Enter your school-issued credentials to open your Admin, Teacher, or Parent panel.
+          </p>
+        </header>
+
+        <form class="flex flex-col gap-gutter-lg" onsubmit="handleSignIn(event)">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Demo role</span>
+            <div class="grid grid-cols-3 gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-xs" role="group" aria-label="Select demo role">
+              <button type="button" onclick="setRole(&#39;admin&#39;)" id="role-admin" class="py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm border border-light-outline-variant">Admin</button>
+              <button type="button" onclick="setRole(&#39;teacher&#39;)" id="role-teacher" class="py-gutter-xs rounded-sm text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">Teacher</button>
+              <button type="button" onclick="setRole(&#39;parent&#39;)" id="role-parent" class="py-gutter-xs rounded-sm text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface">Parent</button>
+            </div>
+          </div>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Email address</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-outline absolute left-gutter-md pointer-events-none">mail</span>
+              <input id="email-input" type="email" required value="p.kapoor@oakridge.edu" autocomplete="email" placeholder="name@oakridge.edu" inputmode="email" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none transition-colors duration-state-change">
+            </div>
+          </label>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <label for="password-input" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Password</label>
+              <button type="button" onclick="document.getElementById(&#39;reset-modal&#39;).classList.remove(&#39;hidden&#39;)" class="font-label text-label-sm text-light-primary hover:underline" data-design-text-token="label-sm">Forgot password?</button>
+            </div>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-outline absolute left-gutter-md pointer-events-none">lock</span>
+              <input id="password-input" type="password" required value="oakridge2026" autocomplete="current-password" placeholder="Enter your password" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-10 py-gutter-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none transition-colors duration-state-change">
+              <button type="button" aria-label="Toggle password visibility" onclick="const p = document.getElementById(&#39;password-input&#39;); const i = this.querySelector(&#39;span&#39;); if (p.type === &#39;password&#39;) { p.type = &#39;text&#39;; i.textContent = &#39;visibility_off&#39;; } else { p.type = &#39;password&#39;; i.textContent = &#39;visibility&#39;; }" class="absolute right-gutter-sm text-light-outline hover:text-light-on-surface p-gutter-xs rounded">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Sign in</span>
+          </button>
+        </form>
+
+        <footer class="pt-gutter-md border-t border-light-surface-container flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-light-secondary shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+            Public registration is disabled. Accounts for teachers and parents are provisioned by the Oakridge school administrator.
+          </p>
+        </footer>
+      </article>
+    </main>
+
+    <footer class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-gutter-sm text-light-on-surface-variant">
+      <p class="font-body text-body-sm" data-design-text-token="body-sm">Oakridge Academy · Academic Year 2026–2027</p>
+      <p class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">America/Los_Angeles (PST)</p>
+    </footer>
+  </div>
+
+  <!-- Password Reset Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-light-inverse-surface/40 flex items-center justify-center p-gutter-lg" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md max-w-md w-full p-gutter-xl flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between">
+        <h2 id="reset-title" class="font-headline text-headline-md text-light-on-surface">Reset password</h2>
+        <button type="button" onclick="document.getElementById(&#39;reset-modal&#39;).classList.add(&#39;hidden&#39;)" aria-label="Close modal" class="p-gutter-xs rounded text-light-outline hover:text-light-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <p class="font-body text-body-md text-light-on-surface-variant">Enter your school-provisioned email to receive a single-use, time-limited reset link.</p>
+      <form class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault(); document.getElementById(&#39;reset-sent&#39;).classList.remove(&#39;hidden&#39;);">
+        <input type="email" required placeholder="name@oakridge.edu" class="rounded border border-light-outline-variant px-gutter-md py-gutter-sm font-body text-body-md">
+        <div id="reset-sent" class="hidden rounded bg-present-container text-on-present-container px-gutter-md py-gutter-sm font-body text-body-sm">If an active account matches this email, a reset link has been sent.</div>
+        <div class="flex justify-end gap-gutter-sm">
+          <button type="button" onclick="document.getElementById(&#39;reset-modal&#39;).classList.add(&#39;hidden&#39;)" class="px-gutter-lg py-gutter-sm rounded border border-light-outline-variant font-label text-label-lg">Close</button>
+          <button type="submit" class="px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg">Send reset link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let currentRole = 'admin';
+    function setRole(role) {
+      currentRole = role;
+      const emails = { admin: 'p.kapoor@oakridge.edu', teacher: 'm.vance@oakridge.edu', parent: 'j.lin@oakridge-family.org' };
+      document.getElementById('email-input').value = emails[role];
+      ['admin', 'teacher', 'parent'].forEach(r => {
+        const btn = document.getElementById('role-' + r);
+        btn.className = (r === role)
+          ? 'py-gutter-xs rounded-sm bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm border border-light-outline-variant'
+          : 'py-gutter-xs rounded-sm text-light-on-surface-variant font-label text-label-sm hover:text-light-on-surface';
+      });
+    }
+    function handleSignIn(e) {
+      e.preventDefault();
+      if (currentRole === 'admin') window.location.href = '../admin-dashboard/AdminDashboard.html';
+      else if (currentRole === 'teacher') window.location.href = '../teacher-dashboard/TeacherDashboard.html';
+      else window.location.href = '../parent-dashboard/ParentDashboard.html';
+    }
+  </script>
+
+
+</body></html>
