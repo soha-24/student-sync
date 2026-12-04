@@ -135,7 +135,12 @@ const attendanceSessionSchema = new Schema<AttendanceSession>(
   { versionKey: false },
 );
 attendanceSessionSchema.index({ tenantId: 1, classId: 1, date: 1 }, { unique: true });
-attendanceSessionSchema.index({ tenantId: 1, idempotencyKey: 1 }, { unique: true, sparse: true });
+// A compound sparse index still indexes documents that contain tenantId, even
+// when idempotencyKey is missing. Keep uniqueness scoped to actual keys.
+attendanceSessionSchema.index(
+  { tenantId: 1, idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } },
+);
 
 const attendanceRecordSchema = new Schema<AttendanceRecord>(
   {
