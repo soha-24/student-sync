@@ -38,7 +38,7 @@ export function loadEnv(): EnvConfig {
     port: Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3000,
     hasExplicitPort: Boolean(process.env.PORT),
     authSecret: authSecret || DEV_EPHEMERAL_SECRET,
-    mongodbUri: process.env.MONGODB_URI?.trim() || '',
+    mongodbUri: process.env.MONGODB_URI?.trim() || process.env.MONGO_URL?.trim() || '',
     corsOrigin: process.env.CORS_ORIGIN?.trim() || '',
     logLevel: process.env.LOG_LEVEL?.trim() || (nodeEnv === 'test' ? 'error' : 'info'),
     disableHmr: process.env.DISABLE_HMR === 'true',
