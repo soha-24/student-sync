@@ -10,7 +10,7 @@
     "dev": "tsx backend/src/server.ts",
     "dev:backend": "tsx backend/src/server.ts",
     "dev:frontend": "vite --config frontend/vite.config.ts",
-    "start": "node backend/src/server.ts",
+    "start": "tsx backend/src/server.ts",
     "build": "vite build --config frontend/vite.config.ts",
     "preview": "vite preview --config frontend/vite.config.ts",
     "clean": "rm -rf frontend/dist dist server.js",

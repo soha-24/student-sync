@@ -64,12 +64,15 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
   }
 
   if (!response.ok) {
-    let message = 'Unable to complete this request.';
+    let message = `Unable to complete this request (HTTP ${response.status}).`;
     try {
       const data = (await response.json()) as { error?: string };
       if (data.error) message = data.error;
     } catch {
       // ignore json parse error
+    }
+    if (!/application\/json/i.test(response.headers.get('content-type') || '')) {
+      message = `The School Sync API is not reachable (HTTP ${response.status}). Start the backend with "npm run dev" and retry.`;
     }
     if (
       response.status === 401 &&
