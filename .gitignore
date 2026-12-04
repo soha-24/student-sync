@@ -7,5 +7,4 @@ coverage/
 .env*
 !.env.example
 data/
-server.js
 test-data.json
