@@ -8,8 +8,11 @@ export function securityHeadersMiddleware(req: Request, res: Response, next: Nex
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
   if (env.corsOrigin) {
-    const allowedOrigins = env.corsOrigin.split(',').map((s) => s.trim()).filter(Boolean);
-    const origin = req.headers.origin;
+    const allowedOrigins = env.corsOrigin
+      .split(',')
+      .map((s) => s.trim().replace(/\/+$/, ''))
+      .filter(Boolean);
+    const origin = req.headers.origin?.replace(/\/+$/, '');
     if (origin && (allowedOrigins.includes('*') || allowedOrigins.includes(origin))) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');

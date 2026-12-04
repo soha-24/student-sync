@@ -11,7 +11,17 @@ export async function connectDatabase(): Promise<DataRepository> {
   if (activeRepository) return activeRepository;
 
   if (env.mongodbUri) {
-    await mongoose.connect(env.mongodbUri);
+    try {
+      await mongoose.connect(env.mongodbUri);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (/bad auth|authentication failed/i.test(msg)) {
+        logger.error(
+          'MongoDB authentication failed. Verify the Database Access username/password in MONGODB_URI/MONGO_URL, URL-encode special characters in the password, and remove any placeholder brackets or extra quotes.',
+        );
+      }
+      throw err;
+    }
     const mongoRepo = new MongoRepository();
     await mongoRepo.seedIfEmpty();
     activeRepository = mongoRepo;

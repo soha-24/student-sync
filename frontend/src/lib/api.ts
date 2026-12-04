@@ -1,4 +1,10 @@
 const TOKEN_STORAGE_KEY = 'school_sync_auth_token';
+const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN || '').trim().replace(/\/+$/, '');
+
+function resolveApiUrl(url: string): string {
+  if (!API_ORIGIN || !url.startsWith('/')) return url;
+  return `${API_ORIGIN}${url}`;
+}
 
 export function getStoredToken(): string | null {
   try {
@@ -44,9 +50,11 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     headers.set('Authorization', `Bearer ${token}`);
   }
 
+  const resolvedUrl = resolveApiUrl(url);
+
   let response: Response;
   try {
-    response = await fetch(url, {
+    response = await fetch(resolvedUrl, {
       ...options,
       headers,
       credentials: 'same-origin',
@@ -63,7 +71,12 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
     } catch {
       // ignore json parse error
     }
-    if (response.status === 401 && url !== '/api/auth/login' && onUnauthorizedCallback) {
+    if (
+      response.status === 401 &&
+      !url.endsWith('/api/auth/login') &&
+      !url.endsWith('/api/auth/me') &&
+      onUnauthorizedCallback
+    ) {
       onUnauthorizedCallback();
     }
     throw new ApiError(response.status, message);

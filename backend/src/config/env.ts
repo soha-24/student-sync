@@ -24,9 +24,21 @@ export interface EnvConfig {
 
 const DEV_EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
 
+function cleanEnvValue(value?: string): string {
+  const trimmed = value?.trim() || '';
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 export function loadEnv(): EnvConfig {
   const nodeEnv = process.env.NODE_ENV || 'development';
-  const authSecret = process.env.AUTH_SECRET?.trim() || '';
+  const authSecret = cleanEnvValue(process.env.AUTH_SECRET);
 
   if (nodeEnv === 'production' && authSecret.length < 32) {
     throw new Error('AUTH_SECRET must be configured with at least 32 characters in production.');
@@ -38,11 +50,11 @@ export function loadEnv(): EnvConfig {
     port: Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3000,
     hasExplicitPort: Boolean(process.env.PORT),
     authSecret: authSecret || DEV_EPHEMERAL_SECRET,
-    mongodbUri: process.env.MONGODB_URI?.trim() || process.env.MONGO_URL?.trim() || '',
-    corsOrigin: process.env.CORS_ORIGIN?.trim() || '',
-    logLevel: process.env.LOG_LEVEL?.trim() || (nodeEnv === 'test' ? 'error' : 'info'),
+    mongodbUri: cleanEnvValue(process.env.MONGODB_URI) || cleanEnvValue(process.env.MONGO_URL),
+    corsOrigin: cleanEnvValue(process.env.CORS_ORIGIN),
+    logLevel: cleanEnvValue(process.env.LOG_LEVEL) || (nodeEnv === 'test' ? 'error' : 'info'),
     disableHmr: process.env.DISABLE_HMR === 'true',
-    schoolDateMax: process.env.SCHOOL_DATE_MAX?.trim() || '2026-12-03',
+    schoolDateMax: cleanEnvValue(process.env.SCHOOL_DATE_MAX) || '2026-12-03',
   };
 }
 

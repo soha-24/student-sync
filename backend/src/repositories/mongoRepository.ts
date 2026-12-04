@@ -57,7 +57,6 @@ export class MongoRepository implements DataRepository {
     if (count > 0) return;
 
     const seed = createSeedDatabase();
-    await TenantModel.create(seed.tenant);
     if (seed.users.length) await UserModel.insertMany(seed.users);
     if (seed.classes.length) await ClassModel.insertMany(seed.classes);
     if (seed.assignments.length) await AssignmentModel.insertMany(seed.assignments);
@@ -67,6 +66,7 @@ export class MongoRepository implements DataRepository {
     if (seed.records.length) await AttendanceRecordModel.insertMany(seed.records);
     if (seed.notifications.length) await NotificationModel.insertMany(seed.notifications);
     if (seed.auditEvents.length) await AuditEventModel.insertMany(seed.auditEvents);
+    await TenantModel.create(seed.tenant);
   }
 
   async getTenant(tenantId: string): Promise<TenantConfig> {
@@ -149,7 +149,7 @@ export class MongoRepository implements DataRepository {
     const now = new Date().toISOString();
     const doc = await PasswordResetTokenModel.findOne({
       tokenHash,
-      usedAt: { $exists: false },
+      $or: [{ usedAt: { $exists: false } }, { usedAt: null }],
       expiresAt: { $gt: now },
     }).lean();
     return stripDocOrNull<PasswordResetTokenRecord>(doc);

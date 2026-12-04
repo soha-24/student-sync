@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { loadEnv } from '../../src/config/env.ts';
 import {
   hashPassword,
   signSessionToken,
@@ -77,4 +78,24 @@ test('validators catch invalid login, student, attendance submit, and correction
   assert.ok(
     validateCorrectAttendance({ body: { status: 'Late', reason: 'ok' } } as any).length > 0,
   );
+});
+
+test('loadEnv strips accidental surrounding quotes and supports MONGO_URL fallback', () => {
+  const prevMongoUri = process.env.MONGODB_URI;
+  const prevMongoUrl = process.env.MONGO_URL;
+  try {
+    delete process.env.MONGODB_URI;
+    process.env.MONGO_URL = ' "mongodb+srv://user:pass@cluster.example.net/schoolsync" ';
+    const cfg1 = loadEnv();
+    assert.equal(cfg1.mongodbUri, 'mongodb+srv://user:pass@cluster.example.net/schoolsync');
+
+    process.env.MONGODB_URI = "'mongodb+srv://user2:pass2@cluster.example.net/schoolsync'";
+    const cfg2 = loadEnv();
+    assert.equal(cfg2.mongodbUri, 'mongodb+srv://user2:pass2@cluster.example.net/schoolsync');
+  } finally {
+    if (prevMongoUri === undefined) delete process.env.MONGODB_URI;
+    else process.env.MONGODB_URI = prevMongoUri;
+    if (prevMongoUrl === undefined) delete process.env.MONGO_URL;
+    else process.env.MONGO_URL = prevMongoUrl;
+  }
 });

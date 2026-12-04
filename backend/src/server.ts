@@ -1,7 +1,7 @@
+import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
 import { createApp } from './app.ts';
 import { connectDatabase } from './config/database.ts';
 import { env } from './config/env.ts';
@@ -55,6 +55,7 @@ async function startServer() {
 
   if (serveFrontend) {
     if (!isProd) {
+      const { createServer: createViteServer } = await import('vite');
       const vite = await createViteServer({
         configFile: path.join(FRONTEND_DIR, 'vite.config.ts'),
         root: FRONTEND_DIR,
@@ -67,10 +68,21 @@ async function startServer() {
       app.use(vite.middlewares);
     } else {
       const distPath = path.join(FRONTEND_DIR, 'dist');
-      app.use(express.static(distPath));
-      app.get('*', (_req, res) => {
-        res.sendFile(path.join(distPath, 'index.html'));
-      });
+      const indexHtmlPath = path.join(distPath, 'index.html');
+      if (fs.existsSync(indexHtmlPath)) {
+        app.use(express.static(distPath));
+        app.get('*', (req, res, next) => {
+          if (req.path.startsWith('/api')) {
+            next();
+            return;
+          }
+          res.sendFile(indexHtmlPath);
+        });
+      } else {
+        app.get('/', (_req, res) => {
+          res.json({ ok: true, service: 'school-sync-api', health: '/api/health' });
+        });
+      }
     }
   }
 
