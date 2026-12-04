@@ -1,4 +1,3 @@
 {
-  "buildCommand": "npm run build:api && npm run build",
-  "outputDirectory": "frontend/dist"
+  "framework": "express"
 }

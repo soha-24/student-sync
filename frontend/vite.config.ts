@@ -20,17 +20,17 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const publicDir = path.resolve(import.meta.dirname, '..', 'public');
           const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
+          const publicAssets = path.resolve(publicDir, 'src/assets');
+          if (fs.existsSync(publicDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, publicAssets, { recursive: true, force: true });
           }
         },
       },
     ],
     build: {
-      outDir: path.resolve(import.meta.dirname, 'dist'),
+      outDir: path.resolve(import.meta.dirname, '..', 'public'),
       emptyOutDir: true,
     },
     resolve: {
