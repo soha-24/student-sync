@@ -1,0 +1,12 @@
+{
+  "name": "school-sync-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "node src/server.ts",
+    "lint": "tsc --noEmit",
+    "test": "tsx --test tests/unit/*.test.ts tests/integration/*.test.ts"
+  }
+}

@@ -1,6 +1,3 @@
-import crypto from 'node:crypto';
-import fs from 'node:fs';
-import path from 'node:path';
 import type {
   AttendanceRecord,
   AttendanceSession,
@@ -11,65 +8,14 @@ import type {
   NotificationItem,
   StudentRecord,
   TeacherAssignment,
-  UserAccount,
-} from '../src/types.ts';
+} from '../types/index.ts';
+import { DEFAULT_TENANT_ID } from '../constants/index.ts';
+import type { DatabaseState, StoredUser } from '../models/domain.ts';
+import { hashPassword } from '../utils/crypto.ts';
 
-export interface StoredUser extends UserAccount {
-  passwordHash: string;
-}
-
-export interface DatabaseState {
-  tenant: {
-    id: string;
-    name: string;
-    academicYear: string;
-    timezone: string;
-    cutoffTime: string;
-    schoolDate: string;
-    lowAttendanceThreshold: number;
-  };
-  users: StoredUser[];
-  classes: ClassSection[];
-  assignments: TeacherAssignment[];
-  students: StudentRecord[];
-  guardianLinks: GuardianLink[];
-  sessions: AttendanceSession[];
-  records: AttendanceRecord[];
-  notifications: NotificationItem[];
-  auditEvents: AuditEvent[];
-  outboxQueue: Array<{
-    id: string;
-    eventType: string;
-    payload: Record<string, string>;
-    status: 'processed' | 'failed';
-    attempts: number;
-    createdAt: string;
-  }>;
-  revokedTokens: string[];
-}
-
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const DB_FILE = path.join(DATA_DIR, 'school-sync-db.json');
-
-export function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${derived}`;
-}
-
-export function verifyPassword(password: string, storedHash: string): boolean {
-  const parts = storedHash.split(':');
-  if (parts.length !== 2) return false;
-  const [salt, keyHex] = parts;
-  const derived = crypto.scryptSync(password, salt, 64);
-  const keyBuf = Buffer.from(keyHex, 'hex');
-  if (derived.length !== keyBuf.length) return false;
-  return crypto.timingSafeEqual(derived, keyBuf);
-}
-
-function createSeedDatabase(): DatabaseState {
+export function createSeedDatabase(): DatabaseState {
   const defaultHash = hashPassword('schoolsync2026');
-  const tenantId = 'schoolsync';
+  const tenantId = DEFAULT_TENANT_ID;
 
   const users: StoredUser[] = [
     {
@@ -251,249 +197,33 @@ function createSeedDatabase(): DatabaseState {
   ];
 
   const assignments: TeacherAssignment[] = [
-    {
-      id: 'asg-1',
-      tenantId,
-      teacherId: 'usr-teacher-1',
-      classId: 'cls-8a',
-      subject: 'Morning Homeroom',
-      isHomeroom: true,
-      scheduleTime: '08:30 AM',
-      active: true,
-    },
-    {
-      id: 'asg-2',
-      tenantId,
-      teacherId: 'usr-teacher-1',
-      classId: 'cls-8b',
-      subject: 'Mathematics',
-      isHomeroom: false,
-      scheduleTime: '10:15 AM',
-      active: true,
-    },
-    {
-      id: 'asg-3',
-      tenantId,
-      teacherId: 'usr-teacher-1',
-      classId: 'cls-7a',
-      subject: 'Mathematics',
-      isHomeroom: false,
-      scheduleTime: '01:00 PM',
-      active: true,
-    },
-    {
-      id: 'asg-4',
-      tenantId,
-      teacherId: 'usr-teacher-2',
-      classId: 'cls-6b',
-      subject: 'Morning Homeroom',
-      isHomeroom: true,
-      scheduleTime: '08:30 AM',
-      active: true,
-    },
-    {
-      id: 'asg-5',
-      tenantId,
-      teacherId: 'usr-teacher-3',
-      classId: 'cls-7b',
-      subject: 'Morning Homeroom',
-      isHomeroom: true,
-      scheduleTime: '08:30 AM',
-      active: true,
-    },
-    {
-      id: 'asg-6',
-      tenantId,
-      teacherId: 'usr-teacher-4',
-      classId: 'cls-5a',
-      subject: 'Morning Homeroom',
-      isHomeroom: true,
-      scheduleTime: '08:30 AM',
-      active: true,
-    },
-    {
-      id: 'asg-7',
-      tenantId,
-      teacherId: 'usr-teacher-4',
-      classId: 'cls-3a',
-      subject: 'Morning Homeroom',
-      isHomeroom: true,
-      scheduleTime: '08:30 AM',
-      active: true,
-    },
+    { id: 'asg-1', tenantId, teacherId: 'usr-teacher-1', classId: 'cls-8a', subject: 'Morning Homeroom', isHomeroom: true, scheduleTime: '08:30 AM', active: true },
+    { id: 'asg-2', tenantId, teacherId: 'usr-teacher-1', classId: 'cls-8b', subject: 'Mathematics', isHomeroom: false, scheduleTime: '10:15 AM', active: true },
+    { id: 'asg-3', tenantId, teacherId: 'usr-teacher-1', classId: 'cls-7a', subject: 'Mathematics', isHomeroom: false, scheduleTime: '01:00 PM', active: true },
+    { id: 'asg-4', tenantId, teacherId: 'usr-teacher-2', classId: 'cls-6b', subject: 'Morning Homeroom', isHomeroom: true, scheduleTime: '08:30 AM', active: true },
+    { id: 'asg-5', tenantId, teacherId: 'usr-teacher-3', classId: 'cls-7b', subject: 'Morning Homeroom', isHomeroom: true, scheduleTime: '08:30 AM', active: true },
+    { id: 'asg-6', tenantId, teacherId: 'usr-teacher-4', classId: 'cls-5a', subject: 'Morning Homeroom', isHomeroom: true, scheduleTime: '08:30 AM', active: true },
+    { id: 'asg-7', tenantId, teacherId: 'usr-teacher-4', classId: 'cls-3a', subject: 'Morning Homeroom', isHomeroom: true, scheduleTime: '08:30 AM', active: true },
   ];
 
   const students: StudentRecord[] = [
-    {
-      id: 'stu-1042',
-      tenantId,
-      studentCode: 'OAK-1042',
-      name: 'Aarav Sharma',
-      classId: 'cls-8a',
-      className: 'Grade 8 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1048',
-      tenantId,
-      studentCode: 'OAK-1048',
-      name: 'Chloe Alvarez',
-      classId: 'cls-8a',
-      className: 'Grade 8 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1053',
-      tenantId,
-      studentCode: 'OAK-1053',
-      name: 'Elena Rostova',
-      classId: 'cls-8a',
-      className: 'Grade 8 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1061',
-      tenantId,
-      studentCode: 'OAK-1061',
-      name: "Liam O'Connor",
-      classId: 'cls-8a',
-      className: 'Grade 8 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1067',
-      tenantId,
-      studentCode: 'OAK-1067',
-      name: 'Nadia Hassan',
-      classId: 'cls-8a',
-      className: 'Grade 8 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1074',
-      tenantId,
-      studentCode: 'OAK-1074',
-      name: 'Samuel Kim',
-      classId: 'cls-8a',
-      className: 'Grade 8 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1108',
-      tenantId,
-      studentCode: 'OAK-1108',
-      name: 'Maya Lin',
-      classId: 'cls-6b',
-      className: 'Grade 6 — Section B',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1112',
-      tenantId,
-      studentCode: 'OAK-1112',
-      name: 'Ethan Brooks',
-      classId: 'cls-6b',
-      className: 'Grade 6 — Section B',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1119',
-      tenantId,
-      studentCode: 'OAK-1119',
-      name: 'Sofia Patel',
-      classId: 'cls-6b',
-      className: 'Grade 6 — Section B',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1215',
-      tenantId,
-      studentCode: 'OAK-1215',
-      name: 'Leo Lin',
-      classId: 'cls-3a',
-      className: 'Grade 3 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1220',
-      tenantId,
-      studentCode: 'OAK-1220',
-      name: 'Noah Carter',
-      classId: 'cls-3a',
-      className: 'Grade 3 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1301',
-      tenantId,
-      studentCode: 'OAK-1301',
-      name: 'Zoe Mercer',
-      classId: 'cls-8b',
-      className: 'Grade 8 — Section B',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1305',
-      tenantId,
-      studentCode: 'OAK-1305',
-      name: 'Lucas Bennett',
-      classId: 'cls-8b',
-      className: 'Grade 8 — Section B',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1402',
-      tenantId,
-      studentCode: 'OAK-1402',
-      name: 'Priya Nair',
-      classId: 'cls-7a',
-      className: 'Grade 7 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1408',
-      tenantId,
-      studentCode: 'OAK-1408',
-      name: 'Owen Park',
-      classId: 'cls-7a',
-      className: 'Grade 7 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1501',
-      tenantId,
-      studentCode: 'OAK-1501',
-      name: 'Ava Gomez',
-      classId: 'cls-7b',
-      className: 'Grade 7 — Section B',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
-    {
-      id: 'stu-1509',
-      tenantId,
-      studentCode: 'OAK-1509',
-      name: 'Mason Reed',
-      classId: 'cls-5a',
-      className: 'Grade 5 — Section A',
-      status: 'Active',
-      createdAt: '2026-08-21T08:00:00Z',
-    },
+    { id: 'stu-1042', tenantId, studentCode: 'OAK-1042', name: 'Aarav Sharma', classId: 'cls-8a', className: 'Grade 8 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1048', tenantId, studentCode: 'OAK-1048', name: 'Chloe Alvarez', classId: 'cls-8a', className: 'Grade 8 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1053', tenantId, studentCode: 'OAK-1053', name: 'Elena Rostova', classId: 'cls-8a', className: 'Grade 8 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1061', tenantId, studentCode: 'OAK-1061', name: "Liam O'Connor", classId: 'cls-8a', className: 'Grade 8 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1067', tenantId, studentCode: 'OAK-1067', name: 'Nadia Hassan', classId: 'cls-8a', className: 'Grade 8 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1074', tenantId, studentCode: 'OAK-1074', name: 'Samuel Kim', classId: 'cls-8a', className: 'Grade 8 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1108', tenantId, studentCode: 'OAK-1108', name: 'Maya Lin', classId: 'cls-6b', className: 'Grade 6 — Section B', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1112', tenantId, studentCode: 'OAK-1112', name: 'Ethan Brooks', classId: 'cls-6b', className: 'Grade 6 — Section B', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1119', tenantId, studentCode: 'OAK-1119', name: 'Sofia Patel', classId: 'cls-6b', className: 'Grade 6 — Section B', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1215', tenantId, studentCode: 'OAK-1215', name: 'Leo Lin', classId: 'cls-3a', className: 'Grade 3 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1220', tenantId, studentCode: 'OAK-1220', name: 'Noah Carter', classId: 'cls-3a', className: 'Grade 3 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1301', tenantId, studentCode: 'OAK-1301', name: 'Zoe Mercer', classId: 'cls-8b', className: 'Grade 8 — Section B', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1305', tenantId, studentCode: 'OAK-1305', name: 'Lucas Bennett', classId: 'cls-8b', className: 'Grade 8 — Section B', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1402', tenantId, studentCode: 'OAK-1402', name: 'Priya Nair', classId: 'cls-7a', className: 'Grade 7 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1408', tenantId, studentCode: 'OAK-1408', name: 'Owen Park', classId: 'cls-7a', className: 'Grade 7 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1501', tenantId, studentCode: 'OAK-1501', name: 'Ava Gomez', classId: 'cls-7b', className: 'Grade 7 — Section B', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
+    { id: 'stu-1509', tenantId, studentCode: 'OAK-1509', name: 'Mason Reed', classId: 'cls-5a', className: 'Grade 5 — Section A', status: 'Active', createdAt: '2026-08-21T08:00:00Z' },
   ];
 
   const guardianLinks: GuardianLink[] = [
@@ -557,7 +287,6 @@ function createSeedDatabase(): DatabaseState {
   const sessions: AttendanceSession[] = [];
   const records: AttendanceRecord[] = [];
 
-  // Historical weekdays in Nov 2026 & Dec 1, 2026 for realistic, reconcilable summaries
   const pastWeekdays = [
     '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06',
     '2026-11-09', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13',
@@ -616,19 +345,16 @@ function createSeedDatabase(): DatabaseState {
   const cls7a = classes.find((c) => c.id === 'cls-7a')!;
 
   pastWeekdays.forEach((date, idx) => {
-    // Grade 8A past records
     const map8a: Record<string, AttendanceStatus> = {};
     if (idx === 4) map8a['stu-1042'] = 'Late';
     if (idx === 12) map8a['stu-1042'] = 'Absent';
     if (idx === 3 || idx === 11 || idx === 17) map8a['stu-1053'] = 'Late';
     if (idx === 7 || idx === 16) map8a['stu-1053'] = 'Absent';
-    // Nadia Hassan below 85% threshold intentionally (~77%)
     if (idx === 2 || idx === 6 || idx === 10 || idx === 15 || idx === 18) map8a['stu-1067'] = 'Absent';
     if (idx === 9) map8a['stu-1067'] = 'Late';
     if (idx === 14) map8a['stu-1061'] = 'Absent';
     addSessionWithStatuses(cls8a, { id: 'usr-teacher-1', name: 'Marcus Vance' }, date, '08:46 AM', map8a);
 
-    // Grade 6B past records (Maya Lin: Nov 24 Absent, Nov 27 Late, rest Present)
     const map6b: Record<string, AttendanceStatus> = {};
     if (date === '2026-11-24') map6b['stu-1108'] = 'Absent';
     if (date === '2026-11-27') map6b['stu-1108'] = 'Late';
@@ -636,10 +362,8 @@ function createSeedDatabase(): DatabaseState {
     if (idx === 8) map6b['stu-1119'] = 'Late';
     addSessionWithStatuses(cls6b, { id: 'usr-teacher-2', name: 'David Okafor' }, date, '08:42 AM', map6b);
 
-    // Grade 3A past records (Leo Lin: 100% present through Dec 1)
     addSessionWithStatuses(cls3a, { id: 'usr-teacher-4', name: 'Claire Bennett' }, date, '08:50 AM', {});
 
-    // Grade 8B & 7A sample history for Teacher Class Reports
     const map8b: Record<string, AttendanceStatus> = {};
     if (idx === 4 || idx === 15) map8b['stu-1305'] = 'Absent';
     addSessionWithStatuses(cls8b, { id: 'usr-teacher-1', name: 'Marcus Vance' }, date, '10:20 AM', map8b);
@@ -649,7 +373,6 @@ function createSeedDatabase(): DatabaseState {
     addSessionWithStatuses(cls7a, { id: 'usr-teacher-1', name: 'Marcus Vance' }, date, '01:08 PM', map7a);
   });
 
-  // Today: 2026-12-02 submitted for 8A and 6B; pending for 7B, 5A, 8B, 7A, 3A
   addSessionWithStatuses(cls8a, { id: 'usr-teacher-1', name: 'Marcus Vance' }, '2026-12-02', '08:48 AM', {
     'stu-1053': 'Late',
     'stu-1067': 'Absent',
@@ -739,36 +462,7 @@ function createSeedDatabase(): DatabaseState {
     auditEvents,
     outboxQueue: [],
     revokedTokens: [],
+    revokedTokenRecords: [],
+    passwordResetTokens: [],
   };
-}
-
-let cachedDb: DatabaseState | null = null;
-
-export function getDb(): DatabaseState {
-  if (cachedDb) return cachedDb;
-  try {
-    if (fs.existsSync(DB_FILE)) {
-      const raw = fs.readFileSync(DB_FILE, 'utf-8');
-      cachedDb = JSON.parse(raw) as DatabaseState;
-      return cachedDb;
-    }
-  } catch {
-    // Fallback to fresh seed if corrupted
-  }
-  cachedDb = createSeedDatabase();
-  saveDb();
-  return cachedDb;
-}
-
-export function saveDb(): void {
-  if (!cachedDb) return;
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  fs.writeFileSync(DB_FILE, JSON.stringify(cachedDb, null, 2), 'utf-8');
-}
-
-export function sanitizeUser(user: StoredUser): UserAccount {
-  const { passwordHash: _ignored, ...safe } = user;
-  return safe;
 }
