@@ -34,14 +34,16 @@ export class JsonRepository implements DataRepository {
   private readonly filePath: string | null;
 
   constructor(
-    filePath: string | null = path.resolve(
-      import.meta.dirname,
-      '..',
-      '..',
-      '..',
-      'data',
-      'school-sync-db.json',
-    ),
+    filePath: string | null = process.env.SCHOOL_SYNC_DATA_FILE
+      ? path.resolve(process.env.SCHOOL_SYNC_DATA_FILE)
+      : path.resolve(
+          import.meta.dirname,
+          '..',
+          '..',
+          '..',
+          'data',
+          'school-sync-db.json',
+        ),
   ) {
     this.filePath = filePath;
     this.state = this.loadInitialState();
