@@ -49,24 +49,43 @@ function escapeRegex(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+async function seedCollectionIdempotently<T extends { id: string }>(
+  model: {
+    bulkWrite: (ops: Array<{ updateOne: { filter: { id: string }; update: { $setOnInsert: T }; upsert: true } }>) => Promise<unknown>;
+  },
+  docs: T[],
+): Promise<void> {
+  if (docs.length === 0) return;
+  await model.bulkWrite(
+    docs.map((doc) => ({
+      updateOne: {
+        filter: { id: doc.id },
+        update: { $setOnInsert: doc },
+        upsert: true,
+      },
+    })),
+  );
+}
+
 export class MongoRepository implements DataRepository {
   readonly mode = 'mongodb' as const;
 
   async seedIfEmpty(): Promise<void> {
-    const count = await TenantModel.countDocuments();
-    if (count > 0) return;
-
     const seed = createSeedDatabase();
-    if (seed.users.length) await UserModel.insertMany(seed.users);
-    if (seed.classes.length) await ClassModel.insertMany(seed.classes);
-    if (seed.assignments.length) await AssignmentModel.insertMany(seed.assignments);
-    if (seed.students.length) await StudentModel.insertMany(seed.students);
-    if (seed.guardianLinks.length) await GuardianLinkModel.insertMany(seed.guardianLinks);
-    if (seed.sessions.length) await AttendanceSessionModel.insertMany(seed.sessions);
-    if (seed.records.length) await AttendanceRecordModel.insertMany(seed.records);
-    if (seed.notifications.length) await NotificationModel.insertMany(seed.notifications);
-    if (seed.auditEvents.length) await AuditEventModel.insertMany(seed.auditEvents);
-    await TenantModel.create(seed.tenant);
+    await seedCollectionIdempotently(UserModel, seed.users);
+    await seedCollectionIdempotently(ClassModel, seed.classes);
+    await seedCollectionIdempotently(AssignmentModel, seed.assignments);
+    await seedCollectionIdempotently(StudentModel, seed.students);
+    await seedCollectionIdempotently(GuardianLinkModel, seed.guardianLinks);
+    await seedCollectionIdempotently(AttendanceSessionModel, seed.sessions);
+    await seedCollectionIdempotently(AttendanceRecordModel, seed.records);
+    await seedCollectionIdempotently(NotificationModel, seed.notifications);
+    await seedCollectionIdempotently(AuditEventModel, seed.auditEvents);
+    await TenantModel.updateOne(
+      { id: seed.tenant.id },
+      { $setOnInsert: seed.tenant },
+      { upsert: true },
+    );
   }
 
   async getTenant(tenantId: string): Promise<TenantConfig> {

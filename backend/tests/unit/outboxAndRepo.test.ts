@@ -8,6 +8,7 @@ import {
   enqueueAttendanceNotification,
   processPendingOutboxEvents,
 } from '../../src/jobs/outboxWorker.ts';
+import { AttendanceSessionModel } from '../../src/models/mongooseSchemas.ts';
 import { JsonRepository } from '../../src/repositories/jsonRepository.ts';
 
 test('outbox worker retries transient failures and moves to dead_letter after max attempts', async () => {
@@ -94,4 +95,14 @@ test('JsonRepository persists updates to disk and reloads cleanly across instanc
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('AttendanceSessionModel uses partialFilterExpression instead of sparse for idempotencyKey index', () => {
+  const indexes = AttendanceSessionModel.schema.indexes();
+  const idemIndex = indexes.find(([fields]) => fields.tenantId === 1 && fields.idempotencyKey === 1);
+  assert.ok(idemIndex);
+  const [, options] = idemIndex;
+  assert.equal(options.unique, true);
+  assert.equal(options.sparse, undefined);
+  assert.deepEqual(options.partialFilterExpression, { idempotencyKey: { $type: 'string' } });
 });
